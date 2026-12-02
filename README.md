@@ -2,20 +2,20 @@
 >InterviewAI is a full-stack MERN web application that acts as an **AI-powered mock interview coach.** Users can upload their resume, paste a job description, and then get interviewed by it — either by speaking or typing. After finishing, they receive a **detailed report with scores and feedback.**
 ---
 
-## 📐 High-Level Architecture Overview
+## High-Level Architecture Overview
 
 ```mermaid
 graph TB
-    subgraph CLIENT["🌐 Client Layer — React + Vite (Port 5173)"]
+    subgraph CLIENT["Client Layer — React + Vite (Port 5173)"]
         UI["React SPA"]
-        PAGES["Pages\n• SetupPage\n• InterviewPage\n• ReportPage"]
-        CTX["Context\n• AuthContext"]
-        SVC["Services\n• api.js (Axios)"]
+        PAGES["Pages\n- SetupPage\n- InterviewPage\n- ReportPage"]
+        CTX["Context\n- AuthContext"]
+        SVC["Services\n- api.js (Axios)"]
     end
 
-    subgraph BACKEND["⚙️ Backend Layer — Node.js + Express (Port 5000)"]
+    subgraph BACKEND["Backend Layer — Node.js + Express (Port 5000)"]
         SERVER["server.js\n(Entry Point)"]
-        MW["Middleware\n• Auth (JWT verify)"]
+        MW["Middleware\n- Auth (JWT verify)"]
 
         subgraph ROUTES["REST API Routes"]
             R_AUTH["/api/auth"]
@@ -29,11 +29,11 @@ graph TB
         end
 
         subgraph SCORE_SVC["Scoring Services"]
-            SCORING["scoring.service.js\n• Cosine Similarity (BoW)\n• Keyword Match\n• Fluency Score\n• ATS Score"]
+            SCORING["scoring.service.js\n- Cosine Similarity (BoW)\n- Keyword Match\n- Fluency Score\n- ATS Score"]
         end
     end
 
-    subgraph EXTERNAL["☁️ External Services"]
+    subgraph EXTERNAL["External Services"]
         GROQ_API["Groq Cloud API\ngpt-oss-120b"]
         GOOGLE_AUTH["Google OAuth2\nIdentity Platform"]
         MONGO[("MongoDB Atlas\nCloud Database")]
@@ -64,7 +64,7 @@ graph TB
 
 ---
 
-## 🔄 Interview Session Flow
+## Interview Session Flow
 
 ```mermaid
 sequenceDiagram
@@ -117,13 +117,13 @@ sequenceDiagram
 
 ---
 
-## 🏗️ Component Architecture
+## Component Architecture
 
 ```mermaid
 graph LR
     subgraph FE["Frontend — React 18 + Vite"]
         subgraph AUTH["Auth Layer"]
-            AC["AuthContext.jsx\n• user state\n• login/logout\n• token persist"]
+            AC["AuthContext.jsx\n- user state\n- login/logout\n- token persist"]
             GOAUTH["@react-oauth/google\nGoogle One-Tap"]
         end
 
@@ -135,12 +135,12 @@ graph LR
         end
 
         subgraph PAGES2["Pages"]
-            SP["SetupPage.jsx\n• Resume upload\n• JD input\n• ATS preview"]
-            IP["InterviewPage.jsx\n• Q&A interface\n• Voice recorder\n• Timer\n• Live score"]
-            RP["ReportPage.jsx\n• Recharts radar/bar\n• Category breakdown\n• Download PDF"]
+            SP["SetupPage.jsx\n- Resume upload\n- JD input\n- ATS preview"]
+            IP["InterviewPage.jsx\n- Q&A interface\n- Voice recorder\n- Timer\n- Live score"]
+            RP["ReportPage.jsx\n- Recharts radar/bar\n- Category breakdown\n- Download PDF"]
         end
 
-        APIJS["api.js\n• Axios instance\n• JWT interceptor\n• Auto-logout on 401"]
+        APIJS["api.js\n- Axios instance\n- JWT interceptor\n- Auto-logout on 401"]
     end
 
     AC --> PAGES2
@@ -151,7 +151,7 @@ graph LR
 
 ---
 
-## 🗄️ Database Schema Design
+## Database Schema Design
 
 ```mermaid
 erDiagram
@@ -228,16 +228,16 @@ erDiagram
 
 ---
 
-## 🧠 Scoring Engine Design
+## Scoring Engine Design
 
 ```mermaid
 graph TD
     ANS["Candidate Answer Text"]
     
-    ANS --> B["Cosine Similarity (Bag-of-Words)\n\n• Tokenize Q + A (lowercase, no stopwords)\n• Binary vectors (1 if token present, else 0)\n• dot(A,B) / (|A|×|B|) × 6, max 5\n• Weight: 25%"]
-    ANS --> K["Keyword Match Score\n• Union(Q tokens, domain keywords)\n• Intersection with answer\n• matchRate × 5\n• Weight: 20%"]
-    ANS --> F["Fluency Score\n• Word count heuristics\n• Sentence count\n• Avg sentence length\n• Score 0.3–0.9 × 5\n• Weight: 10%"]
-    ANS --> L["LLM Evaluation (Groq)\n• Relevance + completeness\n• Technical accuracy\n• Communication clarity\n• Use of examples\n• Score 0–5\n• Weight: 45%"]
+    ANS --> B["Cosine Similarity (Bag-of-Words)\n\n- Tokenize Q + A (lowercase, no stopwords)\n- Binary vectors (1 if token present, else 0)\n- dot(A,B) / (|A|×|B|) × 6, max 5\n- Weight: 25%"]
+    ANS --> K["Keyword Match Score\n- Union(Q tokens, domain keywords)\n- Intersection with answer\n- matchRate × 5\n- Weight: 20%"]
+    ANS --> F["Fluency Score\n- Word count heuristics\n- Sentence count\n- Avg sentence length\n- Score 0.3–0.9 × 5\n- Weight: 10%"]
+    ANS --> L["LLM Evaluation (Groq)\n- Relevance + completeness\n- Technical accuracy\n- Communication clarity\n- Use of examples\n- Score 0–5\n- Weight: 45%"]
 
     B --> W["Weighted Average\n(CosSim×0.25 + Keyword×0.20 + LLM×0.45 + Fluency×0.10)"]
     K --> W
@@ -246,7 +246,7 @@ graph TD
 
     W --> OS["Overall Score (0–5)"]
 
-    ATS["ATS Score (Resume vs JD)\n• tokenize(JD) → jdSet\n• tokenize(resume) → resumeSet\n• matched = jdSet ∩ resumeSet\n• score = min(100, matchRate × 120)"]
+    ATS["ATS Score (Resume vs JD)\n- tokenize(JD) → jdSet\n- tokenize(resume) → resumeSet\n- matched = jdSet ∩ resumeSet\n- score = min(100, matchRate × 120)"]
 
     style ANS fill:#1a1a2e,stroke:#7c3aed,color:#e2e8f0
     style W fill:#1e2235,stroke:#f59e0b,color:#f59e0b
@@ -256,7 +256,7 @@ graph TD
 
 ---
 
-## 🔐 Authentication Flow
+## Authentication Flow
 
 ```mermaid
 graph LR
@@ -277,7 +277,7 @@ graph LR
 
 ---
 
-## 📦 Technology Stack Summary
+## Technology Stack Summary
 
 | Layer | Technology | Purpose |
 |---|---|---|
@@ -297,7 +297,7 @@ graph LR
 
 ---
 
-## 📂 Project Directory Structure
+## Project Directory Structure
 
 ```
 ai-mock-interview/
@@ -342,31 +342,31 @@ ai-mock-interview/
 
 ---
 
-## 🌐 API Endpoint Map
+## API Endpoint Map
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/api/auth/signup` | ❌ | Register with email + password |
-| `POST` | `/api/auth/login` | ❌ | Login with email + password |
-| `POST` | `/api/auth/google` | ❌ | Google OAuth2 login |
-| `GET` | `/api/auth/me` | ✅ | Get current user profile |
-| `POST` | `/api/resume/upload` | ✅ | Upload PDF/DOCX resume → extract text |
-| `POST` | `/api/resume/analyze` | ✅ | AI analysis of resume vs JD |
-| `POST` | `/api/interview/start` | ✅ | Generate questions + create session |
-| `GET` | `/api/interview/` | ✅ | List all sessions (last 20) |
-| `GET` | `/api/interview/:id` | ✅ | Get single session details |
-| `POST` | `/api/interview/:id/answer` | ✅ | Submit typed answer + score |
-| `POST` | `/api/interview/:id/transcribe` | ✅ | Submit voice transcript + score |
-| `POST` | `/api/interview/:id/end` | ✅ | Finalize session + compute score |
-| `POST` | `/api/score/report/:id` | ✅ | Generate AI report for session |
-| `GET` | `/api/score/report/:id` | ✅ | Fetch existing report |
-| `POST` | `/api/score/ats-check` | ✅ | Standalone ATS keyword check |
-| `GET` | `/api/score/history` | ✅ | Get user's report history |
-| `GET` | `/api/health` | ❌ | Server + DB health check |
+| `POST` | `/api/auth/signup` | No | Register with email + password |
+| `POST` | `/api/auth/login` | No | Login with email + password |
+| `POST` | `/api/auth/google` | No | Google OAuth2 login |
+| `GET` | `/api/auth/me` | Yes | Get current user profile |
+| `POST` | `/api/resume/upload` | Yes | Upload PDF/DOCX resume → extract text |
+| `POST` | `/api/resume/analyze` | Yes | AI analysis of resume vs JD |
+| `POST` | `/api/interview/start` | Yes | Generate questions + create session |
+| `GET` | `/api/interview/` | Yes | List all sessions (last 20) |
+| `GET` | `/api/interview/:id` | Yes | Get single session details |
+| `POST` | `/api/interview/:id/answer` | Yes | Submit typed answer + score |
+| `POST` | `/api/interview/:id/transcribe` | Yes | Submit voice transcript + score |
+| `POST` | `/api/interview/:id/end` | Yes | Finalize session + compute score |
+| `POST` | `/api/score/report/:id` | Yes | Generate AI report for session |
+| `GET` | `/api/score/report/:id` | Yes | Fetch existing report |
+| `POST` | `/api/score/ats-check` | Yes | Standalone ATS keyword check |
+| `GET` | `/api/score/history` | Yes | Get user's report history |
+| `GET` | `/api/health` | No | Server + DB health check |
 
 ---
 
-## 🔑 Key Design Decisions
+## Key Design Decisions
 
 | Decision | Choice | Rationale |
 |---|---|---|

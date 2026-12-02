@@ -360,7 +360,7 @@ export default function SetupPage() {
                 border: "1px solid var(--border)",
                 borderRadius: 12, padding: "14px 16px"
               }}>
-                <div style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 5 }}>
+                <div style={{ fontSize: 13, color: "var(--text-3)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 5 }}>
                   {label}
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-1)", wordBreak: "break-word" }}>{value}</div>
@@ -404,7 +404,7 @@ export default function SetupPage() {
                   </p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {analysis.analysis.matchedSkills?.slice(0, 6).map((s, i) => (
-                      <span key={i} className="badge badge-green" style={{ fontSize: 11 }}>{s}</span>
+                      <span key={i} className="badge badge-green" style={{ fontSize: 13 }}>{s}</span>
                     ))}
                   </div>
                 </div>
@@ -414,7 +414,7 @@ export default function SetupPage() {
                   </p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {analysis.analysis.missingSkills?.slice(0, 5).map((s, i) => (
-                      <span key={i} className="badge badge-amber" style={{ fontSize: 11 }}>{s}</span>
+                      <span key={i} className="badge badge-amber" style={{ fontSize: 13 }}>{s}</span>
                     ))}
                   </div>
                 </div>

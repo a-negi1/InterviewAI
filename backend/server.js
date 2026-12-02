@@ -96,8 +96,29 @@ mongoose.connection.on("disconnected", () => {
 
 const PORT = process.env.PORT || 5000;
 
+const mongoOptions = { serverSelectionTimeoutMS: 10000 };
+let mongoUri = process.env.MONGODB_URI;
+if (process.env.MONGODB_SEED_HOSTS && mongoUri?.startsWith("mongodb+srv://")) {
+  const source = new URL(mongoUri);
+  const params = new URLSearchParams(source.search);
+  if (!params.has("tls")) params.set("tls", "true");
+  if (!params.has("authSource")) params.set("authSource", "admin");
+  const seeds = process.env.MONGODB_SEED_HOSTS.split(",").map(host => host.trim()).filter(Boolean);
+  mongoUri = `mongodb://${source.username}:${source.password}@${seeds.join(",")}${source.pathname}?${params}`;
+  console.log(`MongoDB using ${seeds.length} configured seed hosts`);
+}
+if (process.env.MONGODB_PROXY_HOST) {
+  mongoOptions.proxyHost = process.env.MONGODB_PROXY_HOST;
+  mongoOptions.proxyPort = Number(process.env.MONGODB_PROXY_PORT || 1080);
+  if (process.env.MONGODB_PROXY_USERNAME && process.env.MONGODB_PROXY_PASSWORD) {
+    mongoOptions.proxyUsername = process.env.MONGODB_PROXY_USERNAME;
+    mongoOptions.proxyPassword = process.env.MONGODB_PROXY_PASSWORD;
+  }
+  console.log(`MongoDB SOCKS5 proxy enabled on ${mongoOptions.proxyHost}:${mongoOptions.proxyPort}`);
+}
+
 mongoose
-  .connect(process.env.MONGODB_URI)
+  .connect(mongoUri, mongoOptions)
   .then(() => {
     console.log("✅ MongoDB connected");
     httpServer.listen(PORT, () => {

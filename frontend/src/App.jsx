@@ -14,16 +14,27 @@ import {
   AlertCircleIcon,
   PlusIcon,
   SignOutIcon,
-  ArrowRightIcon,
-  SparklesIcon,
 } from "./components/Icons";
 
-function MeshBackground() {
-  return (
-    <div className="mesh-bg" aria-hidden="true">
-      <div className="mesh-blob-3" />
-    </div>
-  );
+function Brand() {
+  return <span className="brand-lockup"><span className="brand-symbol" aria-hidden="true"><i /><i /><i /><i /></span>interview<span className="brand-ai">AI</span></span>;
+}
+
+function StudioHeader() {
+  const { user } = useAuth();
+  return <header className="studio-header">
+    <a href={user ? "/dashboard" : "/login"} aria-label="InterviewAI home"><Brand /></a>
+    <div className="header-actions"><span className="header-label">Your interview studio</span><ThemeToggle /></div>
+  </header>;
+}
+
+function VoiceArtwork({ compact = false }) {
+  return <div className={compact ? "voice-artwork voice-compact" : "voice-artwork"} aria-hidden="true">
+    <div className="voice-wave">{Array.from({ length: 43 }, (_, i) =>
+      <span key={i} style={{ "--bar-height": (18 + Math.pow(Math.sin(i * .43), 2) * (100 - Math.abs(i - 21) * 3)) + "px", "--delay": (i * -.13) + "s" }} />
+    )}</div>
+    <span className="artwork-caption">A little more confident, every time.</span>
+  </div>;
 }
 
 function Watermark() {
@@ -36,6 +47,33 @@ function Watermark() {
       <span className="watermark-rights">All Rights Reserved</span>
     </div>
   );
+}
+
+function PracticeMotion() {
+  const [paused, setPaused] = React.useState(false);
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    let visible = true;
+    const update = () => setPaused(!visible || document.hidden);
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
+    observer.observe(ref.current);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', update); };
+  }, []);
+  return <div className="practice-motion" ref={ref} data-paused={paused}>
+    <div className="motion-stage" aria-hidden="true">
+      <svg viewBox="0 0 480 76" className="practice-wave" focusable="false">
+        <path className="wave-baseline" d="M0 38H480" />
+        {Array.from({ length: 48 }, (_, i) => {
+          const height = 8 + Math.pow(Math.sin(i * .49), 2) * (52 - Math.abs(i - 24));
+          return <rect key={i} x={i * 10 + 3} y={38 - height / 2} width="3" height={height} rx="1.5" style={{ '--wave-delay': `${i * 12}ms` }} />;
+        })}
+        <path className="wave-playhead" d="M0 4V72" />
+      </svg>
+    </div>
+    <div className="motion-caption"><span>Find a rhythm that feels like you.</span></div>
+  </div>;
 }
 
 function LoginPage() {
@@ -54,7 +92,7 @@ function LoginPage() {
       await googleLogin(credentialResponse.credential);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || "Google authentication failed. Please try again.");
+      setError(err.response?.data?.message || (!err.response ? "We could not connect. Please try again in a moment." : "Google authentication failed. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -73,43 +111,36 @@ function LoginPage() {
       else await register(form.name, form.email, form.password);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || "Authentication failed. Please try again.");
+      setError(err.response?.data?.message || (!err.response ? "We could not connect. Please try again in a moment." : "Authentication failed. Please try again."));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "16px",
-    }}>
-      <div style={{ width: "100%", maxWidth: 460 }}>
-        <div className="card card-glass-strong auth-card fade-up">
-          <div style={{ textAlign: "center", marginBottom: 32 }}>
-            <div style={{
-              width: 52, height: 52, background: "var(--brand)", borderRadius: 16,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 24, margin: "0 auto 14px", boxShadow: "0 8px 24px var(--brand-glow)",
-              overflow: "hidden"
-            }}>
-              <img src="/ai-icon.png" alt="InterviewAI" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            </div>
-            <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6 }}>
-              {mode === "login" ? "Welcome back" : "Create account"}
-            </h1>
-            <p style={{ fontSize: 14, color: "var(--text-2)" }}>
-              {mode === "login"
-                ? "Sign in to continue your practice"
-                : "Start practising interviews with AI"}
-            </p>
+    <main className="auth-layout">
+      <section className="auth-story">
+        <h1>Find your<br />words<span className="headline-stop">.</span><em>Before it counts.</em></h1>
+        <p className="story-description">Practice interview questions for the role you want. Answer out loud or in writing, then see what to improve.</p>
+        <div className="sample-question">
+          <div className="sample-question-meta"><MicIcon size={18} /><span>A question to practice</span><span>Behavioral</span></div>
+          <blockquote>Tell me about a time you had to solve a problem without all the information.</blockquote>
+          <PracticeMotion />
+          <div className="sample-question-note"><span>Take a breath. Start with the situation.</span><span aria-hidden="true" className="sample-signal"><i /><i /><i /><i /><i /></span></div>
+        </div>
+        <div className="story-bottom"><span>Questions for your role. Feedback for your next try.</span><a href="#account">Get started</a></div>
+      </section>
+      <section className="auth-form-panel">
+        <div className="auth-card" id="account">
+          <h2>{mode === "login" ? "Welcome back." : "Make time to practice."}</h2>
+          <p className="auth-description">{mode === "login" ? "Sign in to practice or review your feedback." : "Create an account to save your sessions and feedback."}</p>
+          <div className="auth-tabs" aria-label="Account access">
+            <button type="button" className={mode === "login" ? "active" : ""} aria-pressed={mode === "login"} onClick={() => { setMode("login"); setError(""); }}>Sign in</button>
+            <button type="button" className={mode === "register" ? "active" : ""} aria-pressed={mode === "register"} onClick={() => { setMode("register"); setError(""); }}>Create account</button>
           </div>
 
           {error && (
-            <div className="alert alert-danger fade-in" style={{ marginBottom: 20 }}>
+            <div className="alert alert-danger fade-in" role="alert" style={{ marginBottom: 20 }}>
               <AlertCircleIcon size={16} style={{ flexShrink: 0, marginTop: 2 }} />
               <span style={{ flex: 1 }}>{error}</span>
             </div>
@@ -118,9 +149,9 @@ function LoginPage() {
           <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {mode === "register" && (
               <div className="field">
-                <label>Full name</label>
+                <label htmlFor="auth-name">Full name</label>
                 <input
-                  placeholder="Alex Johnson"
+                  id="auth-name" placeholder="Alex Johnson"
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
                   required
@@ -130,9 +161,9 @@ function LoginPage() {
               </div>
             )}
             <div className="field">
-              <label>Email address</label>
+              <label htmlFor="auth-email">Email address</label>
               <input
-                type="email"
+                id="auth-email" type="email"
                 placeholder="you@example.com"
                 value={form.email}
                 onChange={e => setForm({ ...form, email: e.target.value })}
@@ -142,9 +173,9 @@ function LoginPage() {
               />
             </div>
             <div className="field">
-              <label>Password</label>
+              <label htmlFor="auth-password">Password</label>
               <input
-                type="password"
+                id="auth-password" type="password"
                 placeholder="Min. 6 characters"
                 value={form.password}
                 onChange={e => setForm({ ...form, password: e.target.value })}
@@ -173,7 +204,6 @@ function LoginPage() {
               ) : (
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                   <span>{mode === "login" ? "Sign in" : "Create account"}</span>
-                  <ArrowRightIcon size={16} />
                 </span>
               )}
             </button>
@@ -205,8 +235,8 @@ function LoginPage() {
             </button>
           </p>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 
@@ -323,7 +353,7 @@ function DashboardPage() {
     : null;
 
   return (
-    <div className="page fade-up">
+    <div className="page dashboard-page fade-up">
       <div style={{
         display: "flex", justifyContent: "space-between",
         alignItems: "flex-start", marginBottom: 36, flexWrap: "wrap", gap: 16
@@ -348,7 +378,15 @@ function DashboardPage() {
         </div>
       </div>
 
-      <div style={{
+      <section className="practice-banner">
+        <div>
+          <h2>Your role.<br /><em>Your rehearsal.</em></h2>
+          <p>Bring your resume and a job description. Practice the questions that fit your next move.</p>
+          <button className="btn btn-primary btn-lg" onClick={() => navigate("/setup")}><MicIcon size={18} /> Start a practice session</button>
+        </div>
+        <VoiceArtwork compact />
+      </section>
+      <div className="dashboard-stats" style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
         gap: 14, marginBottom: 36
@@ -376,7 +414,7 @@ function DashboardPage() {
             bg: "var(--amber-bg)"
           },
         ].map((stat) => (
-          <div key={stat.label} className="card card-hover" style={{ padding: "clamp(16px, 3.5vw, 22px) clamp(14px, 4vw, 24px)" }}>
+          <div key={stat.label} className="card" style={{ padding: "clamp(16px, 3.5vw, 22px) clamp(14px, 4vw, 24px)" }}>
             <div style={{
               width: 40, height: 40, borderRadius: 12,
               background: stat.bg,
@@ -414,7 +452,7 @@ function DashboardPage() {
           ))}
         </div>
       ) : sessions.length === 0 ? (
-        <div className="card" style={{
+        <div className="card dashboard-empty" style={{
           textAlign: "center", padding: "clamp(36px, 8vw, 64px) clamp(16px, 4vw, 24px)",
           background: "var(--surface-2)", border: "1px dashed var(--border-strong)"
         }}>
@@ -425,13 +463,13 @@ function DashboardPage() {
             display: "flex", alignItems: "center", justifyContent: "center",
             margin: "0 auto 20px"
           }}>
-            <SparklesIcon size={28} color="var(--brand)" />
+            <MicIcon size={28} color="var(--brand)" />
           </div>
           <h3 style={{ fontSize: 19, fontWeight: 700, marginBottom: 8 }}>
             No interview sessions yet
           </h3>
           <p style={{ color: "var(--text-2)", marginBottom: 24, fontSize: 15, maxWidth: 420, margin: "0 auto 24px" }}>
-            Start your first AI mock interview to receive role-tailored questions, real-time evaluation, and granular feedback.
+            Add your resume and the role you want to practice for. Your sessions and feedback will appear here.
           </p>
           <button onClick={() => navigate("/setup")} className="btn btn-primary btn-lg">
             <PlusIcon size={18} />
@@ -460,7 +498,7 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <div style={{ minHeight: "100vh", position: "relative" }}>
-              <MeshBackground />
+              <StudioHeader />
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
@@ -469,7 +507,6 @@ export default function App() {
                 <Route path="/report/:sessionId" element={<ProtectedRoute><ReportPage /></ProtectedRoute>} />
                 <Route path="/" element={<Navigate to="/dashboard" />} />
               </Routes>
-              <ThemeToggle />
               <Watermark />
             </div>
           </BrowserRouter>

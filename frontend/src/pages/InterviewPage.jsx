@@ -342,14 +342,14 @@ export default function InterviewPage() {
         <div style={{ display: "flex", gap: 8, marginBottom: 18, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{
             padding: "4px 12px", borderRadius: 999,
-            fontSize: 11, fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase",
+            fontSize: 13, fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase",
             background: catMeta.bg, color: catMeta.color,
           }}>
             {catMeta.label}
           </span>
           <span style={{
             padding: "3px 10px", borderRadius: 999,
-            fontSize: 11, fontWeight: 600, letterSpacing: "0.3px", textTransform: "uppercase",
+            fontSize: 13, fontWeight: 600, letterSpacing: "0.3px", textTransform: "uppercase",
             background: difMeta.bg, color: difMeta.color, border: `1px solid ${difMeta.border}`,
           }}>
             {currentQ?.difficulty}
@@ -531,7 +531,7 @@ export default function InterviewPage() {
                 display: "flex", alignItems: "center", gap: 8, marginBottom: 12
               }}>
                 <span style={{
-                  fontSize: 11, fontWeight: 700, textTransform: "uppercase",
+                  fontSize: 13, fontWeight: 700, textTransform: "uppercase",
                   letterSpacing: "0.5px", color: "var(--text-3)"
                 }}>
                   Your transcript
@@ -675,7 +675,7 @@ export default function InterviewPage() {
                 <div className="tabular-nums" style={{ fontSize: 18, fontWeight: 800, color: "var(--green)", marginBottom: 2 }}>
                   {val?.toFixed(1) ?? "—"}
                 </div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--green-text)", opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.4px" }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--green-text)", opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.4px" }}>
                   {label}
                 </div>
               </div>
